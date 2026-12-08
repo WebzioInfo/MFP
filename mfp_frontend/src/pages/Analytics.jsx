@@ -16,7 +16,8 @@ import YouTubeAnalytics from "../components/analytics/Youtube";
 /* ---------------- TAB DATA LOADERS ---------------- */
 
 const OverviewTab = ({ connectedPlatforms }) => {
-  const overviewData = useAnalytics();
+  const [dateFilter, setDateFilter] = useState({ range: "7d", month: "" });
+  const overviewData = useAnalytics(null, dateFilter);
 
   return (
     <Overview
@@ -26,6 +27,8 @@ const OverviewTab = ({ connectedPlatforms }) => {
       recentPosts={overviewData.recentPosts}
       onRefresh={overviewData.refetch}
       connectedPlatforms={connectedPlatforms}
+      dateFilter={dateFilter}
+      onDateFilterChange={setDateFilter}
     />
   );
 };

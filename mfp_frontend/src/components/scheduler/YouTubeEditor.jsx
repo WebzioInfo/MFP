@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Play,
   Upload,
@@ -243,6 +243,31 @@ export default function YouTubeEditor({
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full p-4 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 outline-none focus:border-blue-500 transition shadow-sm"
                 placeholder="Enter a strong YouTube title..."
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between items-end mb-2">
+                <label className="text-xs font-bold text-gray-900">Video Description</label>
+                <span className="text-[10px] text-gray-400 font-medium">
+                  {(platformMedia[target.id]?.description || "").length} / 5000
+                </span>
+              </div>
+
+              <textarea
+                rows={4}
+                value={platformMedia[target.id]?.description || ""}
+                onChange={(e) =>
+                  setPlatformMedia((prev) => ({
+                    ...prev,
+                    [target.id]: {
+                      ...(prev[target.id] || {}),
+                      description: e.target.value,
+                    },
+                  }))
+                }
+                className="w-full p-4 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 outline-none focus:border-blue-500 transition shadow-sm resize-y"
+                placeholder="Enter your YouTube video description..."
               />
             </div>
           </div>

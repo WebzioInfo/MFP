@@ -339,9 +339,12 @@ class YouTubeCallbackView(APIView):
         state = request.GET.get("state")
 
         if not code or not state:
-            return Response({"error": "Missing code or state"}, status=400)
+            return redirect(f"{settings.FRONTEND_ORIGIN}/accounts?social_error=youtube_missing_params")
 
-        org_id = YouTubeOAuthService.validate_state(state)
+        try:
+            org_id = YouTubeOAuthService.validate_state(state)
+        except Exception:
+            return redirect(f"{settings.FRONTEND_ORIGIN}/accounts?social_error=youtube_state_expired")
 
         token_data = YouTubeOAuthService.exchange_code(code)
 

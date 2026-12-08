@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, PlusIcon } from "@heroicons/react/24/outline";
 import {
   cacheSocialList,
+  clearSocialListCache,
   getCachedSocialList,
   socialList,
   refreshAccount,
@@ -19,6 +20,7 @@ function ConnectedAccounts() {
   const [disconnectLoading, setDisconnectLoading] = useState(false);
   const [syncingMeta, setSyncingMeta] = useState(false);
   const [justConnectedProvider, setJustConnectedProvider] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const updateSyncState = useCallback((list) => {
     const hasMeta = list.some((acc) => acc.provider === "meta");
@@ -211,6 +213,21 @@ function ConnectedAccounts() {
             </p>
           )}
         </div>
+        <button
+          type="button"
+          disabled={refreshing}
+          onClick={async () => {
+            setRefreshing(true);
+            clearSocialListCache();
+            await fetchAccounts({ force: true });
+            setRefreshing(false);
+            toast.success("Accounts refreshed");
+          }}
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+        >
+          <ArrowPathIcon className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </button>
       </div>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">

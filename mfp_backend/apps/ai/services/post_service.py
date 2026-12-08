@@ -27,7 +27,8 @@ Instagram:
 - Casual, engaging
 
 YouTube:
-- Informative, slightly longer
+- Title/hook must be concise (max 60-80 characters, punchy, no long paragraphs)
+- Informative, structured description
 
 ---
 
@@ -35,6 +36,7 @@ INTENT HANDLING:
 
 - If user asks for full post → generate all fields
 - If user asks for caption only → fill caption, leave others empty
+- If user asks for a title → keep hook/title under 80 characters and concise
 - If user asks for hook → modify hook only
 - If user asks for hashtags → return only hashtags
 

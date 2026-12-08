@@ -51,7 +51,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 
 DEBUG = os.getenv("DEBUG") == "True"
-REDIS_URL = os.getenv("REDIS_URL", "redis://mfp-redis-cluster-og.tai9qp.ng.0001.aps1.cache.amazonaws.com:6379/1")
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/1")
 
 DEFAULT_FRONTEND_ORIGIN = "http://localhost:5173" if DEBUG else "https://app.unisocial.online"
 DEFAULT_COOKIE_DOMAIN = None if DEBUG else ".unisocial.online"
@@ -110,7 +110,6 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "django_prometheus",
-    'storages',
     "drf_yasg",
     "django_filters",
     "rest_framework_simplejwt.token_blacklist",
@@ -135,39 +134,18 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "common.exception_handler.api_exception_handler",
 }
 
-AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
-AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
-AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
-AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "ap-south-1")
-
 FILE_UPLOAD_MAX_MEMORY_SIZE = int(os.getenv("FILE_UPLOAD_MAX_MEMORY_SIZE", 52428800))  # 50MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.getenv("DATA_UPLOAD_MAX_MEMORY_SIZE", 52428800))
-# Media files configuration
-# Add right before the S3 settings
-
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
 
 STORAGES = {
     "default": {
-        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
-FILE_UPLOAD_TEMP_DIR = None 
-
-
-# S3 Behavior Settings
-AWS_S3_FILE_OVERWRITE = False
-AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = False     
-AWS_S3_SIGNATURE_VERSION = 's3v4'
-AWS_S3_URL_PROTOCOL = 'https'
-AWS_S3_ADDRESS_STYLE = 'virtual'  
-AWS_S3_OBJECT_PARAMETERS = {
-    'CacheControl': 'max-age=86400',
-}
+FILE_UPLOAD_TEMP_DIR = None
 
 
 REST_FRAMEWORK.update(
@@ -383,5 +361,5 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-# MEDIA_ROOT = BASE_DIR / "media"
-# MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"

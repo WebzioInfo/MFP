@@ -91,6 +91,8 @@ const Overview = ({
   recentPosts,
   onRefresh,
   connectedPlatforms = [],
+  dateFilter = { range: "7d", month: "" },
+  onDateFilterChange,
 }) => {
   const navigate = useNavigate();
   const hasConnectedAccounts = (connectedPlatforms || []).length > 0;
@@ -215,12 +217,48 @@ const Overview = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 sm:gap-3 sm:pt-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:pt-3">
+          {[
+            { id: "7d", label: "Last 7 Days" },
+            { id: "last_week", label: "Last Week" },
+            { id: "last_month", label: "Last Month" },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onDateFilterChange?.({ range: opt.id, month: "" })}
+              className={`rounded-lg border px-3 py-2 text-xs font-bold shadow-sm transition-colors ${
+                dateFilter.range === opt.id
+                  ? "border-purple-600 bg-purple-50 text-purple-700"
+                  : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+
+          <input
+            type="month"
+            value={dateFilter.range === "month" ? dateFilter.month : ""}
+            onChange={(e) => {
+              if (e.target.value) {
+                onDateFilterChange?.({ range: "month", month: e.target.value });
+              } else {
+                onDateFilterChange?.({ range: "7d", month: "" });
+              }
+            }}
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm outline-none ${
+              dateFilter.range === "month"
+                ? "border-purple-600 bg-purple-50 text-purple-700"
+                : "border-gray-200 bg-white text-gray-700"
+            }`}
+          />
+
           <button
             onClick={handleRefresh}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 sm:px-4"
+            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
           >
-            Last 30 Days
+            Refresh
           </button>
 
           <button

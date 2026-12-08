@@ -69,12 +69,16 @@ class YouTubePublisher(BasePublisher):
                 resumable=True
             )
 
+            lines = (caption or "").split("\n", 1)
+            yt_title = lines[0].strip()[:90]
+            yt_description = lines[1].strip() if len(lines) > 1 and lines[1].strip() else caption
+
             request = youtube.videos().insert(
                 part="snippet,status",
                 body={
                     "snippet": {
-                        "title": caption[:90],
-                        "description": caption,
+                        "title": yt_title,
+                        "description": yt_description,
                     },
                     "status": {"privacyStatus": "public"},
                 },

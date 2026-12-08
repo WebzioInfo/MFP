@@ -45,6 +45,7 @@ class MetaSyncService:
                 defaults={
                     "display_name": page_name,
                     "metadata": page,
+                    "is_active": True,
                 },
             )
 
@@ -91,6 +92,7 @@ class MetaSyncService:
                         defaults={
                             "display_name": ig_display_name,
                             "metadata": ig_profile,
+                            "is_active": True,
                         },
                     )
 

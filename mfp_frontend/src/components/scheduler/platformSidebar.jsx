@@ -16,20 +16,25 @@ const providerIcons = {
 
 export default function PlatformSidebar({
   targets,
+  loading = false,
   selectedTargets,
   activeTarget,
   onSelect,
 }) {
 
   return (
-    <div className="bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex w-full lg:w-[70px] lg:hover:w-[220px] lg:transition-all lg:duration-300 flex-row lg:flex-col overflow-x-auto lg:overflow-visible">
+    <div className="bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex w-full lg:w-[220px] shrink-0 flex-row lg:flex-col overflow-x-auto lg:overflow-y-auto">
 
-      {targets.map((target) => {
+      {loading && targets.length === 0 ? (
+        <div className="flex items-center justify-center w-full py-6 lg:py-8 overflow-hidden">
+          <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+        </div>
+      ) : (
+        targets.map((target) => {
 
         const active = activeTarget?.id === target.id;
-        const accountName = target.account_name || target.display_name || "Connected account";
-        const showTargetName =
-          target.display_name && target.display_name !== accountName;
+        const accountName = target.display_name || target.account_name || "Connected account";
+        const showTargetName = false;
 
         return (
           <button
@@ -45,7 +50,7 @@ export default function PlatformSidebar({
             </div>
 
            
-            <div className="text-left opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition">
+            <div className="text-left">
 
               <div className="text-sm font-semibold capitalize">
                 {target.provider}
@@ -64,7 +69,8 @@ export default function PlatformSidebar({
 
           </button>
         );
-      })}
+      })
+      )}
     </div>
   );
 }

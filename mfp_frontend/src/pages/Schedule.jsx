@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { addMonths, subMonths, isBefore, isSameDay, startOfDay } from "date-fns";
 import CalendarSection from "../components/schedule/CalenderSection";
 import DailyAgenda from "../components/schedule/DailyAgenda";
@@ -21,9 +21,11 @@ export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [activeTarget, setActiveTarget] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [targets, setTargets] = useState([]);
+  const [targetsLoading, setTargetsLoading] = useState(false);
   const [selectedTargets, setSelectedTargets] = useState([]);
   const [editingPost, setEditingPost] = useState(null);
   const [content, setContent] = useState("");
@@ -95,6 +97,7 @@ export default function SchedulePage() {
     async function loadTargets() {
       try {
         if (targets.length) return;
+        setTargetsLoading(true);
         let page = 1;
         let hasNext = true;
         const merged = [];
@@ -138,7 +141,11 @@ export default function SchedulePage() {
         }));
 
         setTargets(enrichedTargets);
-      } catch (err) { console.error("Failed to load targets", err); }
+      } catch (err) {
+        console.error("Failed to load targets", err);
+      } finally {
+        setTargetsLoading(false);
+      }
     }
     loadTargets();
   }, [isDrawerOpen, targets.length]);
@@ -193,7 +200,11 @@ export default function SchedulePage() {
     try {
       if (!editingPost) {
         const formData = new FormData();
-        formData.append("caption", content);
+        const ytDesc = selectedTargets
+          .map((id) => platformMedia[id]?.description?.trim())
+          .find(Boolean);
+        const finalCaption = ytDesc ? `${content.trim()}\n\n${ytDesc}` : content;
+        formData.append("caption", finalCaption);
         formData.append("scheduled_time", new Date(scheduledTime).toISOString());
         selectedTargets.forEach((id) => formData.append("publishing_target_ids", id));
         selectedTargets.forEach((id) => {
@@ -283,10 +294,15 @@ export default function SchedulePage() {
               <h2 className="text-base sm:text-lg font-semibold text-gray-900">Create Schedule</h2>
               <p className="text-xs text-gray-500">Professional multi-platform publishing</p>
             </div>
-            <button onClick={() => setIsDrawerOpen(false)} className="text-gray-400 hover:text-gray-700 text-2xl">×</button>
+            <button
+              onClick={() => setShowDiscardConfirm(true)}
+              className="text-gray-400 hover:text-gray-700 text-2xl"
+            >
+              ×
+            </button>
           </div>
           <div className="flex flex-1 overflow-hidden flex-col lg:flex-row">
-            <PlatformSidebar targets={targets} selectedTargets={selectedTargets} activeTarget={activeTarget} onSelect={handlePlatformSelect} />
+            <PlatformSidebar targets={targets} loading={targetsLoading} selectedTargets={selectedTargets} activeTarget={activeTarget} onSelect={handlePlatformSelect} />
             <div className="flex-1 flex p-4 lg:p-8 overflow-auto">
               {!activeTarget ? <div className="flex items-center justify-center w-full text-gray-400">Select a platform</div> : (
                 <PlatformEditor target={activeTarget} content={content} setContent={setContent} selectedTargets={selectedTargets} platformMedia={platformMedia} setPlatformMedia={setPlatformMedia} scheduledTime={scheduledTime} setScheduledTime={setScheduledTime} handleSubmit={handleSubmit} selectedDate={selectedDate} />
@@ -294,12 +310,46 @@ export default function SchedulePage() {
             </div>
           </div>
           <div className="min-h-16 bg-white border-t border-gray-200 flex items-center justify-end px-4 sm:px-10 gap-4 py-2">
-            <button onClick={() => setIsDrawerOpen(false)} className="px-6 py-2 rounded-lg border border-gray-300 text-sm font-medium">Cancel</button>
+            <button
+              onClick={() => setShowDiscardConfirm(true)}
+              className="px-6 py-2 rounded-lg border border-gray-300 text-sm font-medium"
+            >
+              Cancel
+            </button>
             <button disabled={submitting} onClick={handleSubmit} className={`px-6 py-2 rounded-lg text-white text-sm font-medium shadow-md ${submitting ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"}`}>
               {submitting ? "Scheduling..." : editingPost ? "Update Post" : "Schedule"}
             </button>
           </div>
           {aiOpen && activeTarget && <AIAssistPanel onClose={() => setAiOpen(false)} content={content} setContent={setContent} platform={activeTarget.provider} />}
+          {showDiscardConfirm && (
+            <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-gray-200">
+                <h3 className="text-base font-semibold text-gray-900">Discard changes?</h3>
+                <p className="text-sm text-gray-500 mt-1.5">
+                  Are you sure you want to leave? Your unsaved post content and media will be lost.
+                </p>
+                <div className="flex justify-end gap-3 mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setShowDiscardConfirm(false)}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  >
+                    Keep Editing
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowDiscardConfirm(false);
+                      setIsDrawerOpen(false);
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+                  >
+                    Discard
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

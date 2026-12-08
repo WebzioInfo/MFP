@@ -5,7 +5,6 @@ asgiref==3.11.1
 bcrypt==5.0.0
 beautifulsoup4==4.14.3
 billiard==4.2.4
-boto3==1.42.77
 botocore==1.42.77
 celery==5.6.2
 certifi==2026.2.25
@@ -27,7 +26,6 @@ django-encrypted-model-fields==0.6.5
 django-filter==25.2
 django-prometheus==2.4.1
 django-redis==6.0.0
-django-storages==1.14.6
 django-timezone-field==7.2.1
 djangorestframework==3.16.1
 djangorestframework_simplejwt==5.5.1

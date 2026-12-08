@@ -1,5 +1,5 @@
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import { linkedinConnect } from "../../services/accountService";
+import { metaConnect, linkedinConnect, youtubeConnect } from "../../services/accountService";
 import { toast } from "sonner";
 
 function ConnectAccountModal({ isOpen, onClose }) {
@@ -30,12 +30,13 @@ function ConnectAccountModal({ isOpen, onClose }) {
 
         <div className="space-y-4">
           <button
-            type="button"
-            disabled
-            className="w-full border border-gray-200 rounded-xl p-4 text-left bg-gray-50 text-gray-500 cursor-not-allowed"
+            onClick={() => connect(metaConnect)}
+            className="w-full border border-gray-300 rounded-xl p-4 text-left hover:bg-gray-50"
           >
             <div className="font-medium">Meta (Facebook & Instagram)</div>
-            <div className="text-xs text-gray-500">Under approval state - Coming soon</div>
+            <div className="text-xs text-gray-500">
+              Connect Facebook Page or Instagram Business account
+            </div>
           </button>
 
           <button
@@ -49,12 +50,13 @@ function ConnectAccountModal({ isOpen, onClose }) {
           </button>
 
           <button
-            type="button"
-            disabled
-            className="w-full border border-gray-200 rounded-xl p-4 text-left bg-gray-50 text-gray-500 cursor-not-allowed"
+            onClick={() => connect(youtubeConnect)}
+            className="w-full border border-gray-300 rounded-xl p-4 text-left hover:bg-gray-50"
           >
             <div className="font-medium">YouTube</div>
-            <div className="text-xs text-gray-500">Under approval state - Coming soon</div>
+            <div className="text-xs text-gray-500">
+              Connect YouTube channel
+            </div>
           </button>
         </div>
       </div>

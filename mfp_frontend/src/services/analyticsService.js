@@ -1,13 +1,13 @@
 import API from "./api";
 
-export const getOverview = (platform) =>
+export const getOverview = (platform, filters = {}) =>
   API.get("/analytics/overview/", {
-    params: { platform }
+    params: { platform, ...filters },
   });
 
-export const getEngagementChart = (platform) =>
+export const getEngagementChart = (platform, filters = {}) =>
   API.get("/analytics/engagement-chart/", {
-    params: { platform }
+    params: { platform, ...filters },
   });
 
 export const getPlatformStats = () =>
@@ -17,13 +17,13 @@ export const getTopPosts = () =>
   API.get("/analytics/top-posts/");
 
 
-export const getEngagementDistribution  =() =>{
-  return API.get('/analytics/engagement-distribution/')
-}
+export const getEngagementDistribution = (filters = {}) => {
+  return API.get("/analytics/engagement-distribution/", { params: filters });
+};
 
-export const getRecentPosts = () =>{
-  return API.get('analytics/recent-posts/')
-}
+export const getRecentPosts = (filters = {}) => {
+  return API.get("analytics/recent-posts/", { params: filters });
+};
 
 export const getInstagramOverview = () =>
   API.get("/analytics/instagram/overview/");

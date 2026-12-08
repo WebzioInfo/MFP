@@ -4,28 +4,8 @@ from django.utils.html import format_html
 from .models import Organization, OrganizationMember, OrganizationInvite
 
 
-class OrganizationForm(forms.ModelForm):
-    """Custom form to ensure files go to S3"""
-    class Meta:
-        model = Organization
-        fields = '__all__'
-    
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        # Force S3 storage for logo
-        if self.cleaned_data.get('logo'):
-            from storages.backends.s3boto3 import S3Boto3Storage
-            storage = S3Boto3Storage()
-            # The file is already being saved by Django's form
-            pass
-        if commit:
-            instance.save()
-        return instance
-
-
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):
-    form = OrganizationForm
     list_display = ('name', 'slug', 'industry', 'logo_preview', 'created_at')
     readonly_fields = ('logo_preview', 'created_at')
     search_fields = ('name', 'slug')

@@ -39,19 +39,56 @@ class AnalyticsListView(APIView):
         return Response(serializer.data)
 
 
+def _get_date_range(request):
+    range_param = request.query_params.get("range", "7d")
+    month_param = request.query_params.get("month", "")
+    today = now().date()
+
+    if range_param == "month" and month_param:
+        try:
+            year_s, mon_s = month_param.split("-")
+            year, mon = int(year_s), int(mon_s)
+            start = today.replace(year=year, month=mon, day=1)
+            if mon == 12:
+                end = start.replace(year=year + 1, month=1, day=1) - timedelta(days=1)
+            else:
+                end = start.replace(month=mon + 1, day=1) - timedelta(days=1)
+            return start, end, f"month:{month_param}"
+        except Exception:
+            pass
+
+    if range_param == "last_week":
+        start_of_this_week = today - timedelta(days=today.weekday())
+        end = start_of_this_week - timedelta(days=1)
+        start = end - timedelta(days=6)
+        return start, end, "last_week"
+
+    if range_param == "last_month":
+        first_of_this_month = today.replace(day=1)
+        end = first_of_this_month - timedelta(days=1)
+        start = end.replace(day=1)
+        return start, end, "last_month"
+
+    # Default: last 7 days (including today)
+    start = today - timedelta(days=6)
+    return start, today, "7d"
+
+
 class AnalyticsOverviewView(OrganizationContextMixin, APIView):
 
     def get(self, request):
 
         org = request.organization
         platform = request.query_params.get("platform")
-        key = _cache_key(org.id, "overview", platform or "all")
+        start_date, end_date, range_key = _get_date_range(request)
+        key = _cache_key(org.id, "overview", f"{platform or 'all'}:{range_key}")
         cached = cache.get(key)
         if cached is not None:
             return Response(cached)
 
         analytics = PostPlatformAnalytics.objects.filter(
-            post_platform__post__organization=org
+            post_platform__post__organization=org,
+            post_platform__created_at__date__range=(start_date, end_date),
         )
 
         if platform:
@@ -151,14 +188,15 @@ class EngagementChartView(OrganizationContextMixin, APIView):
 
         org = request.organization
         platform = request.query_params.get("platform")
-        key = _cache_key(org.id, "engagement-chart", platform or "overview")
+        start_date, end_date, range_key = _get_date_range(request)
+        key = _cache_key(org.id, "engagement-chart", f"{platform or 'overview'}:{range_key}")
         cached = cache.get(key)
         if cached is not None:
             return Response(cached)
 
         snapshots = PostPlatformAnalyticsSnapshot.objects.filter(
             post_platform__post__organization=org,
-            captured_at__gte=now() - timedelta(days=30),
+            post_platform__created_at__date__range=(start_date, end_date),
         )
 
         if platform and platform != "overview":
@@ -214,14 +252,15 @@ class EngagementDistributionAPIView(OrganizationContextMixin, APIView):
     def get(self, request):
 
         org = request.organization
-        key = _cache_key(org.id, "engagement-distribution")
+        start_date, end_date, range_key = _get_date_range(request)
+        key = _cache_key(org.id, "engagement-distribution", range_key)
         cached = cache.get(key)
         if cached is not None:
             return Response(cached)
 
         qs = PostPlatformAnalyticsSnapshot.objects.filter(
             post_platform__post__organization=org,
-            captured_at__gte=now() - timedelta(days=30),
+            post_platform__created_at__date__range=(start_date, end_date),
         )
 
         # latest snapshot per post

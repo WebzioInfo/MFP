@@ -6,7 +6,7 @@ import {
   getRecentPosts,
 } from "../services/analyticsService";
 
-export const useAnalytics = (platform = null) => {
+export const useAnalytics = (platform = null, filters = { range: "7d", month: "" }) => {
   const [overview, setOverview] = useState(null);
   const [chartData, setChartData] = useState([]);
   const [engagementDistribution, setEngagementDistribution] = useState([]);
@@ -14,17 +14,25 @@ export const useAnalytics = (platform = null) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const range = filters?.range || "7d";
+  const month = filters?.month || "";
+
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
 
+    const queryParams = { range };
+    if (range === "month" && month) {
+      queryParams.month = month;
+    }
+
     try {
       const [overviewRes, chartRes, distributionRes, recentPostsRes] =
         await Promise.all([
-          getOverview(platform),
-          getEngagementChart(platform),
-          getEngagementDistribution(),
-          getRecentPosts(),
+          getOverview(platform, queryParams),
+          getEngagementChart(platform, queryParams),
+          getEngagementDistribution(queryParams),
+          getRecentPosts(queryParams),
         ]);
 
       setOverview(overviewRes.data);
@@ -46,7 +54,7 @@ export const useAnalytics = (platform = null) => {
     } finally {
       setLoading(false);
     }
-  }, [platform]);
+  }, [platform, range, month]);
 
   useEffect(() => {
     loadAnalytics();
